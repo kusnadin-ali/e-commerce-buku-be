@@ -1,0 +1,26 @@
+server:
+  port: 8080 # Mengatur agar API Gateway berjalan di port 8080
+
+spring:
+  application:
+    name: api-gateway # Nama aplikasi gateway kamu saat terdaftar di Eureka
+
+  cloud:
+    gateway:
+      routes:
+        - id: user-service
+          uri: lb://USER-SERVICE
+          predicates:
+            - Path=/user-service/v1/**
+        - id: catalog-service
+          uri: lb://CATALOG-SERVICE
+          predicates:
+            - Path=/catalog-service/v1/**
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/ # URL lokasi Eureka Server yang kamu jalankan sebelumnya
+    registry-fetch-interval-seconds: 5 # Mempercepat gateway mengambil data pembaruan server dari Eureka (opsional untuk dev)
+  instance:
+    prefer-ip-address: true

@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: catalog-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/db-catalog
+    username: postgres
+    password: inipass
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+server:
+  servlet:
+    context-path: /catalog-service/v1
+  port: 8082
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true

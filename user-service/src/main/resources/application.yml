@@ -1,0 +1,28 @@
+server:
+  port: 8081 # Port untuk User Service (berbeda dengan Gateway 8080 dan Eureka 8761)
+  servlet:
+    contextPath: /user-service/v1
+
+jwt:
+  secret: my-secretKey-ThatisVery-LONg123231233!
+#  secret: a-string-secret-at-least-256-bits-long
+  expiration: 86400000
+
+
+spring:
+  application:
+    name: user-service # Nama ini yang akan dicari oleh API Gateway!
+  datasource:
+    url: jdbc:postgresql://localhost:5432/db-users # Sesuaikan dengan DB-mu
+    username: postgres
+    password: inipass
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
