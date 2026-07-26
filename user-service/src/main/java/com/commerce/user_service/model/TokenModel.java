@@ -22,6 +22,9 @@ public class TokenModel {
     @Column
     private String token;
 
+    @Column(name = "refresh_token")
+    private String refreshToken;
+
     @Column(unique = true)
     private String email;
 

@@ -2,6 +2,7 @@ package com.commerce.user_service.controller;
 
 import com.commerce.user_service.dto.CommonResponse;
 import com.commerce.user_service.dto.LoginRequest;
+import com.commerce.user_service.dto.RefreshTokenRequest;
 import com.commerce.user_service.dto.RegisterRequest;
 import com.commerce.user_service.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -33,5 +34,10 @@ public class AuthController {
     @GetMapping("/validate")
     public ResponseEntity<CommonResponse> validateUser(@RequestHeader("Authorization") String bearerToken) {
         return userService.validateToken(bearerToken);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<CommonResponse> refreshToken(@RequestBody RefreshTokenRequest request) {
+        return userService.refreshToken(request);
     }
 }

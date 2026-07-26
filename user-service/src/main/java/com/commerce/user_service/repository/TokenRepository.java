@@ -16,4 +16,6 @@ public interface TokenRepository extends JpaRepository<TokenModel,String> {
     void deleteByToken(String token);
 
     Optional<TokenModel> findByToken(String token);
+
+    Optional<TokenModel> findByRefreshToken(String refreshToken);
 }

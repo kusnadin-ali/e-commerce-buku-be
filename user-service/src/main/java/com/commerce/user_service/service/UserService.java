@@ -13,4 +13,6 @@ public interface UserService {
     ResponseEntity<CommonResponse> logoutUser(String bearerToken) ;
 
     ResponseEntity<CommonResponse> validateToken(String bearerToken) ;
+
+    ResponseEntity<CommonResponse> refreshToken(com.commerce.user_service.dto.RefreshTokenRequest request) ;
 }

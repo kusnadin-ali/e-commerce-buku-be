@@ -7,6 +7,7 @@ jwt:
   secret: my-secretKey-ThatisVery-LONg123231233!
 #  secret: a-string-secret-at-least-256-bits-long
   expiration: 86400000
+  refresh-expiration: 604800000
 
 
 spring:

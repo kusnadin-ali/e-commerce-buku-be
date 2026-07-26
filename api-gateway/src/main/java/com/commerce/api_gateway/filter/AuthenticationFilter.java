@@ -31,7 +31,8 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
         List<String> openApiEndpoints = List.of(
                 "/user-service/v1/auth/login",
                 "/user-service/v1/auth/register",
-                "/user-service/v1/auth/validate"
+                "/user-service/v1/auth/validate",
+                "/user-service/v1/auth/refresh"
         );
 
         // Jika request menuju rute terbuka, langsung loloskan tanpa cek token

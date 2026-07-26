@@ -3,6 +3,7 @@ package com.commerce.user_service.service;
 import com.commerce.user_service.dto.CommonResponse;
 import com.commerce.user_service.dto.LoginRequest;
 import com.commerce.user_service.dto.LoginResponse;
+import com.commerce.user_service.dto.RefreshTokenRequest;
 import com.commerce.user_service.dto.RegisterRequest;
 import com.commerce.user_service.model.TokenModel;
 import com.commerce.user_service.model.User;
@@ -67,23 +68,26 @@ public class UserServiceImpl implements UserService {
 
         Optional<TokenModel> tokenModelOptional = tokenRepository.findByEmail(user.getEmail());
         String token = jwtUtil.generateToken(user.getEmail(), user.getRole());
+        String refreshToken = jwtUtil.generateRefreshToken(user.getEmail());
         TokenModel tokenModel;
         if (tokenModelOptional.isPresent()){
             tokenModel = tokenModelOptional.get();
             tokenModel.setToken(token);
+            tokenModel.setRefreshToken(refreshToken);
             tokenModel.setExpiration(expTime);
             tokenModel.setLoginAt(LocalDateTime.now());
         } else {
             tokenModel = new TokenModel();
             tokenModel.setEmail(user.getEmail());
             tokenModel.setToken(token);
+            tokenModel.setRefreshToken(refreshToken);
             tokenModel.setExpiration(expTime);
             tokenModel.setLoginAt(LocalDateTime.now());
         }
 
         tokenRepository.save(tokenModel);
 
-        LoginResponse loginResponse = new LoginResponse(token, user.getEmail());
+        LoginResponse loginResponse = new LoginResponse(token, refreshToken, user.getEmail());
         return ResponseUtil.success("Successfully logged in", loginResponse);
     }
 
@@ -114,5 +118,58 @@ public class UserServiceImpl implements UserService {
             }
         }
         return ResponseUtil.failedWithStatus(HttpStatus.UNAUTHORIZED,"Invalid token or Expired");
+    }
+
+    @Override
+    public ResponseEntity<CommonResponse> refreshToken(RefreshTokenRequest request) {
+        String requestRefreshToken = request.getRefreshToken();
+        
+        if (requestRefreshToken == null || requestRefreshToken.isEmpty()) {
+            return ResponseUtil.failedWithStatus(HttpStatus.BAD_REQUEST, "Refresh token is missing");
+        }
+
+        try {
+            // Validate refresh token using JWT util
+            String email = jwtUtil.extractUsername(requestRefreshToken);
+
+            // Find token model by refresh token
+            Optional<TokenModel> tokenModelOptional = tokenRepository.findByRefreshToken(requestRefreshToken);
+            
+            if (tokenModelOptional.isEmpty()) {
+                return ResponseUtil.failedWithStatus(HttpStatus.UNAUTHORIZED, "Invalid refresh token");
+            }
+
+            TokenModel tokenModel = tokenModelOptional.get();
+            
+            // Get user to fetch role
+            Optional<User> userOptional = userRepository.findByEmail(email);
+            if (userOptional.isEmpty()) {
+                return ResponseUtil.failedWithStatus(HttpStatus.UNAUTHORIZED, "User not found");
+            }
+            User user = userOptional.get();
+
+            // Generate new access token
+            String newAccessToken = jwtUtil.generateToken(user.getEmail(), user.getRole());
+            
+            // Generate new refresh token (optional, but good for rolling refresh tokens)
+            String newRefreshToken = jwtUtil.generateRefreshToken(user.getEmail());
+
+            // Update token model
+            long expirationMillis = jwtUtil.getExpirationTime();
+            LocalDateTime expTime = LocalDateTime.now().plus(expirationMillis, ChronoUnit.MILLIS);
+            
+            tokenModel.setToken(newAccessToken);
+            tokenModel.setRefreshToken(newRefreshToken);
+            tokenModel.setExpiration(expTime);
+            tokenModel.setLoginAt(LocalDateTime.now());
+            
+            tokenRepository.save(tokenModel);
+
+            LoginResponse loginResponse = new LoginResponse(newAccessToken, newRefreshToken, user.getEmail());
+            return ResponseUtil.success("Token refreshed successfully", loginResponse);
+
+        } catch (Exception e) {
+            return ResponseUtil.failedWithStatus(HttpStatus.UNAUTHORIZED, "Invalid refresh token or expired");
+        }
     }
 }
